@@ -91,23 +91,25 @@
         <span class="section-head__meta" id="crono-progress"></span>
       </div>
       <!-- Tarjeta resumen / botón de expansión -->
-      <div class="card card--hoverable mb-4" id="timeline-toggle" onclick="toggleTimeline()" style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-5); transition: all var(--dur-fast) var(--ease-out);">
-        <div style="display: flex; align-items: center; gap: var(--space-4);">
+      <button class="card card--hoverable mb-4" id="timeline-toggle" type="button"
+              aria-expanded="false" aria-controls="timeline-container"
+              style="cursor: pointer; width: 100%; font: inherit; text-align: left; display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-5); transition: all var(--dur-fast) var(--ease-out);">
+        <span style="display: flex; align-items: center; gap: var(--space-4);">
           <span class="tool-card__icon" style="background: var(--accent-soft); color: var(--accent); width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md);">
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M16 3l0 4"/><path d="M8 3l0 4"/><path d="M4 11l16 0"/></svg>
           </span>
-          <div>
-            <div style="font-weight: 700; color: var(--text-strong); font-size: var(--text-base);">Ver Clases y Cronograma</div>
-            <div style="font-size: var(--text-xs); color: var(--text-muted);" id="timeline-toggle-subtitle">10 / 10 clases dictadas (Cursada concluida) · Clic para expandir</div>
-          </div>
-        </div>
-        <span class="tl-item__chevron" id="timeline-toggle-chevron">
+          <span>
+            <span id="timeline-toggle-title" style="display: block; font-weight: 700; color: var(--text-strong); font-size: var(--text-base);">Ver Clases y Cronograma</span>
+            <span style="display: block; font-size: var(--text-xs); color: var(--text-muted);" id="timeline-toggle-subtitle">10 / 10 clases dictadas (Cursada concluida) · Activar para expandir</span>
+          </span>
+        </span>
+        <span class="tl-item__chevron" id="timeline-toggle-chevron" aria-hidden="true">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </span>
-      </div>
+      </button>
 
       <!-- Contenedor del timeline colapsado por defecto -->
-      <div id="timeline-container" style="display: none; margin-top: var(--space-4);">
+      <div id="timeline-container" hidden style="margin-top: var(--space-4);">
         <div id="timeline" class="timeline">
           <!-- JS lo rellena -->
         </div>
@@ -132,30 +134,8 @@
             <h3 class="card__title" style="font-size: var(--text-xl); font-weight: 700; margin: 0;">Llamados de Examen</h3>
           </div>
           
-          <div class="grid gap-4">
-            <!-- 1° Llamado -->
-            <div style="padding: var(--space-4); background: var(--surface-hover); border-radius: var(--radius-lg); border-left: 4px solid var(--accent);">
-              <div class="flex justify-between items-center mb-2">
-                <span class="badge badge--accent" style="font-weight: 800;">1° Llamado</span>
-                <span class="badge badge--neutral" style="text-transform: none;">Presencial (Neuquén)</span>
-              </div>
-              <div style="font-size: var(--text-lg); font-weight: 700; color: var(--text-strong);">27/07/2026 — 18:30 hs.</div>
-              <div style="font-size: var(--text-sm); color: var(--text-muted); margin-top: var(--space-1);" class="flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M6 21v-1a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v1"/></svg> Modalidad Oral
-              </div>
-            </div>
-
-            <!-- 2° Llamado -->
-            <div style="padding: var(--space-4); background: var(--surface-hover); border-radius: var(--radius-lg); border-left: 4px solid var(--accent);">
-              <div class="flex justify-between items-center mb-2">
-                <span class="badge badge--accent" style="font-weight: 800;">2° Llamado</span>
-                <span class="badge badge--neutral" style="text-transform: none;">Presencial (Neuquén)</span>
-              </div>
-              <div style="font-size: var(--text-lg); font-weight: 700; color: var(--text-strong);">03/08/2026 — 12:30 hs.</div>
-              <div style="font-size: var(--text-sm); color: var(--text-muted); margin-top: var(--space-1);" class="flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M6 21v-1a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v1"/></svg> Modalidad Oral (Estudiantes Regulares)
-              </div>
-            </div>
+          <div class="grid gap-4" id="final-exams-list" aria-live="polite">
+            <!-- Se completa desde CONFIG.finales para evitar avisos desactualizados. -->
           </div>
         </div>
 
@@ -283,6 +263,35 @@
       const { CONFIG, UNIDADES, PROGRAMA } = CAMPUS_DATA;
       const D = CampusUI.Dates;
       const fmtMonth = m => D.MONTHS_ES[m - 1];
+      const finales = (CONFIG.finales || []).map(final => ({
+        ...final,
+        _days: D.daysUntil(final.fecha),
+      }));
+      const formatFinalDate = final => `${D.formatLong(final.fecha)} de ${final.fecha.año}`;
+      const finalStatus = final => {
+        if (final._days < 0) return { label: 'Realizado', className: 'badge--neutral' };
+        if (final._days === 0) return { label: 'Hoy', className: 'badge--exam' };
+        return { label: final._days === 1 ? 'Mañana' : `En ${final._days} días`, className: 'badge--accent' };
+      };
+
+      const finalList = document.getElementById('final-exams-list');
+      if (finalList) {
+        finalList.innerHTML = finales.map(final => {
+          const status = finalStatus(final);
+          return `
+            <article style="padding: var(--space-4); background: var(--surface-hover); border-radius: var(--radius-lg); border-left: 4px solid var(--accent);">
+              <div class="flex justify-between items-center mb-2">
+                <span class="badge ${status.className}" style="font-weight: 800;">${final.numero}° Llamado · ${status.label}</span>
+                <span class="badge badge--neutral" style="text-transform: none;">${final.modalidad}</span>
+              </div>
+              <div style="font-size: var(--text-lg); font-weight: 700; color: var(--text-strong); text-transform: capitalize;">${formatFinalDate(final)} — ${final.hora}</div>
+              <div style="font-size: var(--text-sm); color: var(--text-muted); margin-top: var(--space-1);">${final.detalle}</div>
+            </article>`;
+        }).join('');
+      }
+
+      const proximosFinales = finales.filter(final => final._days >= 0);
+      const proximoFinal = proximosFinales[0] || null;
 
       /* ---- Iconos de las tarjetas de herramientas ---- */
       const iconMap = {
@@ -332,23 +341,26 @@
           </div>`;
       } else {
         // Cursada finalizada / Período de finales
+        const finalCards = finales.map(final => {
+          const status = finalStatus(final);
+          return `
+            <div style="padding: var(--space-3) var(--space-4); background: var(--surface-hover); border-left: 4px solid var(--accent); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2);">
+              <span><strong>${final.numero}° Llamado:</strong> <span style="text-transform: capitalize;">${formatFinalDate(final)}</span></span>
+              <span class="badge ${status.className}">${final.hora} · ${status.label}</span>
+            </div>`;
+        }).join('');
         panelHTML += `
-          <div class="hero-panel__headline">📢 Reprogramación de Fechas de Mesas de Final</div>
+          <div class="hero-panel__headline">${proximoFinal ? 'Próxima mesa de examen final' : 'Mesas de examen final finalizadas'}</div>
           <div class="hero-panel__detail">
             <p style="margin-bottom: var(--space-3); color: var(--text-strong); font-weight: 700;">
-              Se informan los nuevos días y horarios para los llamados de Examen Final:
+              ${proximoFinal
+                ? `El próximo llamado será el ${formatFinalDate(proximoFinal)} a las ${proximoFinal.hora}`
+                : 'No quedan llamados programados en el calendario actual.'}
             </p>
             <div style="display: grid; gap: var(--space-2); margin-top: var(--space-3); margin-bottom: var(--space-4);">
-              <div style="padding: var(--space-3) var(--space-4); background: var(--surface-hover); border-left: 4px solid var(--accent); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2);">
-                <span><strong>1° Llamado:</strong> Próximo lunes <strong>27/07/2026</strong></span>
-                <span class="badge badge--accent">18:30 hs (Mismo horario)</span>
-              </div>
-              <div style="padding: var(--space-3) var(--space-4); background: var(--surface-hover); border-left: 4px solid var(--accent); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2);">
-                <span><strong>2° Llamado:</strong> Lunes <strong>03/08/2026</strong></span>
-                <span class="badge badge--accent">12:30 hs (Nuevo horario)</span>
-              </div>
+              ${finalCards}
             </div>
-            <p style="font-size: var(--text-sm);">Las notas del recuperatorio ya se encuentran subidas al portal institucional.</p>
+            <p style="font-size: var(--text-sm);">Las notas del recuperatorio se encuentran en el portal institucional.</p>
           </div>
           <div class="hero-panel__actions">
             <a class="btn btn--primary btn--lg" href="#final">${ICONS.svg('calendar', 18)} Ver detalles de mesas de final</a>
@@ -421,14 +433,30 @@
           </div>`;
 
         return `
-          <div class="tl-item ${extraClass}" onclick="if (!event.target.closest('a')) this.classList.toggle('is-expanded')">
+          <article class="tl-item ${extraClass}" tabindex="0" role="button" aria-expanded="false">
             <div class="tl-item__date">
               <div class="tl-item__day">${p.fecha.dia}</div>
               <div class="tl-item__month">${fmtMonth(p.fecha.mes)}</div>
             </div>
             ${body}
-          </div>`;
+          </article>`;
       }).join('');
+
+      timeline.querySelectorAll('.tl-item').forEach(item => {
+        const toggleItem = () => {
+          const expanded = item.classList.toggle('is-expanded');
+          item.setAttribute('aria-expanded', String(expanded));
+        };
+        item.addEventListener('click', event => {
+          if (!event.target.closest('a')) toggleItem();
+        });
+        item.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggleItem();
+          }
+        });
+      });
 
       /* ---- Progreso del cronograma ---- */
       const clasesTotal = PROGRAMA.filter(p => p.tipo === 'clase').length;
@@ -439,29 +467,24 @@
       document.getElementById('year').textContent = new Date().getFullYear();
 
       /* ---- Toggle del cronograma completo (Acordeón general) ---- */
-      window.toggleTimeline = function() {
-        const container = document.getElementById('timeline-container');
-        const chevron = document.getElementById('timeline-toggle-chevron');
-        const subtitle = document.getElementById('timeline-toggle-subtitle');
-        const title = document.querySelector('#timeline-toggle div div');
-        
-        const isCollapsed = container.style.display === 'none';
-        if (isCollapsed) {
-          container.style.display = 'block';
-          chevron.style.transform = 'rotate(180deg)';
-          chevron.style.background = 'var(--accent)';
-          chevron.style.color = 'var(--accent-contrast)';
-          title.textContent = 'Ocultar Clases y Cronograma';
-          subtitle.textContent = '10 / 10 clases dictadas (Cursada concluida) · Clic para contraer';
-        } else {
-          container.style.display = 'none';
-          chevron.style.transform = 'rotate(0deg)';
-          chevron.style.background = 'var(--surface-sunken)';
-          chevron.style.color = 'var(--text-muted)';
-          title.textContent = 'Ver Clases y Cronograma';
-          subtitle.textContent = '10 / 10 clases dictadas (Cursada concluida) · Clic para expandir';
-        }
-      };
+      const timelineToggle = document.getElementById('timeline-toggle');
+      const timelineContainer = document.getElementById('timeline-container');
+      const timelineChevron = document.getElementById('timeline-toggle-chevron');
+      const timelineSubtitle = document.getElementById('timeline-toggle-subtitle');
+      const timelineTitle = document.getElementById('timeline-toggle-title');
+
+      timelineToggle.addEventListener('click', () => {
+        const expanded = timelineToggle.getAttribute('aria-expanded') !== 'true';
+        timelineToggle.setAttribute('aria-expanded', String(expanded));
+        timelineContainer.hidden = !expanded;
+        timelineChevron.style.transform = expanded ? 'rotate(180deg)' : 'rotate(0deg)';
+        timelineChevron.style.background = expanded ? 'var(--accent)' : 'var(--surface-sunken)';
+        timelineChevron.style.color = expanded ? 'var(--accent-contrast)' : 'var(--text-muted)';
+        timelineTitle.textContent = expanded ? 'Ocultar Clases y Cronograma' : 'Ver Clases y Cronograma';
+        timelineSubtitle.textContent = expanded
+          ? '10 / 10 clases dictadas (Cursada concluida) · Activar para contraer'
+          : '10 / 10 clases dictadas (Cursada concluida) · Activar para expandir';
+      });
     })();
   </script>
 </body>

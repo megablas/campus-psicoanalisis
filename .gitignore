@@ -1,0 +1,26 @@
+# Configuración local
+.claude/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Datos privados usados por generadores
+private/
+
+# Salida de publicación
+/dist/
+
+# Temporales y archivos reservados
+~$*
+nul
+*.tmp
+
+# Artefactos generados localmente
+Mega_PPT_Clase_13.pptx
+Mega_Resumen_Clase_13*.docx
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

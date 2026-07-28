@@ -347,7 +347,6 @@
       if (!mount) return;
       const active = mount.dataset.active || '';
       const depth = mount.dataset.depth || ''; // '../' si está en units/
-      const isHome = window.location.pathname.endsWith('index.html') || window.location.pathname.endsWith('/');
 
       const links = [
         { key: 'inicio', label: 'Inicio', href: `${depth}index.html` },
@@ -355,29 +354,67 @@
         { key: 'cronograma', label: 'Cronograma', href: `${depth}index.html#cronograma` },
         { key: 'final', label: 'Final', href: `${depth}index.html#final` },
       ];
+      const renderLinks = (mobile = false) => links.map(l => `
+        <a class="${mobile ? 'nav__mobile-link' : 'nav__link'} ${active === l.key ? 'is-active' : ''}"
+           href="${l.href}"${active === l.key ? ' aria-current="page"' : ''}>${l.label}</a>
+      `).join('');
 
       mount.innerHTML = `
-        <nav class="nav">
+        <nav class="nav" aria-label="Navegación principal">
           <div class="nav__inner">
             <a class="nav__brand" href="${depth}index.html">
               <span class="nav__brand-dot"></span>
               Psicoanálisis
             </a>
             <div class="nav__links">
-              ${links.map(l => `
-                <a class="nav__link ${active === l.key ? 'is-active' : ''}" href="${l.href}">${l.label}</a>
-              `).join('')}
+              ${renderLinks()}
             </div>
             <div class="nav__actions">
-              <button class="icon-btn" onclick="CampusUI.search()" title="Buscar (Ctrl+K)" aria-label="Buscar">
+              <button class="icon-btn" type="button" title="Buscar (Ctrl+K)" aria-label="Buscar" id="nav-search">
                 ${ICONS.svg('search', 20)}
               </button>
-              <button class="icon-btn" onclick="CampusUI.toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema" id="theme-toggle">
+              <button class="icon-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema" id="theme-toggle">
                 ${ICONS.svg(Theme.current() === 'dark' ? 'sun' : 'moon', 20)}
+              </button>
+              <button class="icon-btn nav__menu-toggle" type="button" aria-label="Abrir menú"
+                      aria-expanded="false" aria-controls="nav-mobile" id="nav-menu-toggle">
+                ${ICONS.svg('list', 20)}
               </button>
             </div>
           </div>
+          <div class="nav__mobile" id="nav-mobile" hidden>
+            ${renderLinks(true)}
+          </div>
         </nav>`;
+
+      const searchButton = document.getElementById('nav-search');
+      const themeButton = document.getElementById('theme-toggle');
+      const menuButton = document.getElementById('nav-menu-toggle');
+      const mobileMenu = document.getElementById('nav-mobile');
+
+      searchButton?.addEventListener('click', () => Search.open());
+      themeButton?.addEventListener('click', () => {
+        Theme.toggle();
+        this.refreshThemeIcon();
+      });
+
+      const setMenuOpen = (open) => {
+        if (!menuButton || !mobileMenu) return;
+        menuButton.setAttribute('aria-expanded', String(open));
+        menuButton.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        menuButton.innerHTML = ICONS.svg(open ? 'x' : 'list', 20);
+        mobileMenu.hidden = !open;
+      };
+
+      menuButton?.addEventListener('click', () => {
+        setMenuOpen(menuButton.getAttribute('aria-expanded') !== 'true');
+      });
+      mobileMenu?.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => setMenuOpen(false));
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setMenuOpen(false);
+      });
     },
 
     refreshThemeIcon() {

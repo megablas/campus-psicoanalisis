@@ -97,9 +97,39 @@ main { display: block; }
   gap: var(--space-2);
   align-items: center;
 }
+.nav__menu-toggle { display: none; }
+.nav__mobile {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--space-4) var(--space-4);
+  display: grid;
+  gap: var(--space-1);
+}
+.nav__mobile[hidden] { display: none; }
+.nav__mobile-link {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+.nav__mobile-link:hover,
+.nav__mobile-link.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  text-decoration: none;
+}
 
 @media (max-width: 900px) {
+  .nav__inner { padding: 0 var(--space-4); gap: var(--space-2); }
   .nav__links { display: none; }
+  .nav__actions { margin-left: auto; gap: var(--space-1); }
+  .nav__menu-toggle { display: inline-flex; }
+}
+
+@media (max-width: 420px) {
+  .nav__brand { font-size: var(--text-base); }
 }
 
 /* --------------------------------------------------------------------------
@@ -1128,3 +1158,21 @@ a.card:hover { text-decoration: none; }
   background: var(--surface-sunken);
 }
 .placeholder-block strong { color: var(--accent); }
+
+
+/* --------------------------------------------------------------------------
+   ACCESIBILIDAD
+   -------------------------------------------------------------------------- */
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

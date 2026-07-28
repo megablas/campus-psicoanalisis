@@ -3,22 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Notas Segundo Parcial | Psicoanálisis</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
         body { background: #f8fafc; padding: 2rem; display: flex; flex-direction: column; align-items: center; }
         .grades-container { width: 100%; max-width: 800px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); overflow: hidden; border: 1px solid rgba(0,0,0,0.05); }
+        .table-wrap { width: 100%; overflow-x: auto; }
         .grades-header { padding: 2rem; background: var(--accent-color); color: white; text-align: center; }
         .grades-header h1 { margin: 0; font-family: 'Outfit', sans-serif; font-size: 2rem; }
         .grades-header p { margin: 0.5rem 0 0 0; opacity: 0.9; }
-        table { width: 100%; border-collapse: collapse; font-family: 'Inter', sans-serif; }
+        table { width: 100%; min-width: 560px; border-collapse: collapse; font-family: 'Inter', sans-serif; }
+        caption { padding: 1rem 20px; text-align: left; font-weight: 600; color: var(--text-secondary); }
         th { padding: 15px 20px; text-align: left; background: rgba(0,0,0,0.02); color: var(--text-secondary); border-bottom: 2px solid rgba(0,0,0,0.05); font-weight: 600; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; }
         td { padding: 15px 20px; border-bottom: 1px solid rgba(0,0,0,0.03); color: var(--text-primary); }
         tr:hover td { background: rgba(13, 148, 136, 0.02); }
         .grade { font-weight: 800; color: var(--accent-color); text-align: center; font-size: 1.1rem; }
         .back-link { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--text-secondary); font-weight: 600; margin-bottom: 1.5rem; font-family: 'Inter', sans-serif; transition: color 0.3s; }
         .back-link:hover { color: var(--accent-color); }
+        @media (max-width: 640px) {
+            body { padding: 1rem; }
+            .grades-header { padding: 1.5rem 1rem; }
+            .grades-header h1 { font-size: 1.5rem; }
+        }
     </style>
 </head>
 <body>
@@ -34,12 +42,14 @@
             <h1>Notas Segundo Parcial</h1>
             <p>Resultados del Segundo Parcial Evaluador - 2026</p>
         </div>
+        <div class="table-wrap">
         <table>
+            <caption>Resultados publicados por legajo</caption>
             <thead>
                 <tr>
-                    <th style="width: 20%;">Legajo</th>
-                    <th style="width: 60%;">Nombre y Apellido</th>
-                    <th style="width: 20%; text-align: center;">Nota</th>
+                    <th scope="col" style="width: 20%;">Legajo</th>
+                    <th scope="col" style="width: 60%;">Nombre y Apellido</th>
+                    <th scope="col" style="width: 20%; text-align: center;">Nota</th>
                 </tr>
             </thead>
             <tbody>
@@ -345,6 +355,7 @@
                 </tr>
             </tbody>
         </table>
+        </div>
     </div>
 </body>
 </html>

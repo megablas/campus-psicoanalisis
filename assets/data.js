@@ -22,6 +22,22 @@ window.CAMPUS_DATA = (function () {
     diaClase: 1,         // 0=domingo, 1=lunes
     horarioClase: '18:30 a 20:30',
     meetUrl: 'https://meet.google.com/ppm-khgg-ohk',
+    finales: [
+      {
+        numero: 1,
+        fecha: { año: 2026, mes: 7, dia: 27 },
+        hora: '18:30 hs.',
+        modalidad: 'Presencial (Neuquén)',
+        detalle: 'Modalidad oral',
+      },
+      {
+        numero: 2,
+        fecha: { año: 2026, mes: 8, dia: 3 },
+        hora: '12:30 hs.',
+        modalidad: 'Presencial (Neuquén)',
+        detalle: 'Modalidad oral · Estudiantes regulares',
+      },
+    ],
     // Links externos de Moodle (se conservan del campus actual)
     moodleCurso: 'https://campus.uflo.edu.ar/course/view.php?id=11142',
     foroConsultas: 'https://campus.uflo.edu.ar/mod/forum/view.php?id=1074864',
@@ -67,7 +83,7 @@ window.CAMPUS_DATA = (function () {
       titulo: 'Clínica, Metapsicología y Cultura',
       subtitulo: 'Transferencia, segunda tópica y malestar',
       desc: 'Transferencia, repetición, pulsión de muerte, segunda tópica y el malestar en la cultura.',
-      cita: '“El niño pequeño es polynomialmente perverso.” — también lo es la cultura que lo forma.',
+      cita: '“El niño pequeño es polimórficamente perverso.” — también lo es la cultura que lo forma.',
       citaAutor: 'Síntesis del cierre del programa',
       href: 'units/unit4.html',
       clases: ['c10', 'c13', 'c15'],
