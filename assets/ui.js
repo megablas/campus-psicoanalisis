@@ -67,7 +67,13 @@
 
     post(payload) {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage(payload, '*');
+        let targetOrigin = '*';
+        try {
+          if (document.referrer) targetOrigin = new URL(document.referrer).origin;
+        } catch {
+          // Mantener compatibilidad cuando Moodle no envía un referrer válido.
+        }
+        window.parent.postMessage(payload, targetOrigin);
       }
     },
 
@@ -94,7 +100,8 @@
         }
         if ('MutationObserver' in window) {
           new MutationObserver(() => this.send('mutation')).observe(document.body, {
-            childList: true, subtree: true, attributes: true, characterData: true
+            childList: true,
+            subtree: true
           });
         }
       };
@@ -148,27 +155,84 @@
      ======================================================================== */
   const Modal = {
     open({ title, body, actions = [] }) {
-      this.close();
+      this.close(false);
+      this._returnFocus = document.activeElement;
+
       const backdrop = document.createElement('div');
       backdrop.className = 'modal-backdrop';
-      backdrop.innerHTML = `
-        <div class="modal" role="dialog" aria-modal="true">
-          ${title ? `<h3 class="modal__title">${title}</h3>` : ''}
-          <div class="modal__body">${body || ''}</div>
-          <div class="modal__actions"></div>
-        </div>`;
-      const actionsEl = backdrop.querySelector('.modal__actions');
-      actions.forEach(a => {
+      const dialog = document.createElement('div');
+      dialog.className = 'modal';
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+      dialog.tabIndex = -1;
+
+      if (title) {
+        const heading = document.createElement('h3');
+        heading.className = 'modal__title';
+        heading.id = `modal-title-${Date.now()}`;
+        heading.textContent = title;
+        dialog.setAttribute('aria-labelledby', heading.id);
+        dialog.appendChild(heading);
+      } else {
+        dialog.setAttribute('aria-label', 'Ventana de diálogo');
+      }
+
+      const bodyEl = document.createElement('div');
+      bodyEl.className = 'modal__body';
+      bodyEl.innerHTML = body || '';
+      dialog.appendChild(bodyEl);
+
+      const actionsEl = document.createElement('div');
+      actionsEl.className = 'modal__actions';
+      actions.forEach(action => {
         const btn = document.createElement('button');
-        btn.className = `btn ${a.variant || 'btn--secondary'}`;
-        btn.textContent = a.label;
-        btn.onclick = () => { this.close(); a.onClick && a.onClick(); };
+        btn.type = 'button';
+        btn.className = `btn ${action.variant || 'btn--secondary'}`;
+        btn.textContent = action.label;
+        btn.addEventListener('click', () => {
+          this.close();
+          action.onClick?.();
+        });
         actionsEl.appendChild(btn);
       });
-      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) this.close(); });
+      dialog.appendChild(actionsEl);
+      backdrop.appendChild(dialog);
+
+      backdrop.addEventListener('click', event => {
+        if (event.target === backdrop) this.close();
+      });
+      backdrop.addEventListener('keydown', event => this._trapFocus(event, dialog));
       document.body.appendChild(backdrop);
       requestAnimationFrame(() => backdrop.classList.add('is-open'));
       this._el = backdrop;
+
+      const firstTarget = actionsEl.querySelector('button') || dialog;
+      setTimeout(() => firstTarget.focus(), 0);
+    },
+
+    _trapFocus(event, container) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this.close();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const focusable = [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      if (!focusable.length) {
+        event.preventDefault();
+        container.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     },
 
     confirm({ title, body, confirmLabel = 'Confirmar', cancelLabel = 'Cancelar', onConfirm, variant = 'btn--primary' }) {
@@ -181,8 +245,13 @@
       });
     },
 
-    close() {
-      if (this._el) { this._el.remove(); this._el = null; }
+    close(restoreFocus = true) {
+      if (!this._el) return;
+      this._el.remove();
+      this._el = null;
+      if (restoreFocus && this._returnFocus instanceof HTMLElement) {
+        this._returnFocus.focus();
+      }
     }
   };
 
@@ -198,6 +267,9 @@
       if (!el) {
         el = document.createElement('div');
         el.className = 'toast';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        el.setAttribute('aria-atomic', 'true');
         document.body.appendChild(el);
       }
       el.textContent = message;
@@ -212,84 +284,172 @@
      Usa CONCEPTOS + PROGRAMA de data.js
      ======================================================================== */
   const Search = {
+    _activeIndex: -1,
+
     open() {
       if (typeof CAMPUS_DATA === 'undefined') return;
       this.build();
+      this._returnFocus = document.activeElement;
       this._el.classList.add('is-open');
+      this._el.setAttribute('aria-hidden', 'false');
+      this._input.setAttribute('aria-expanded', 'true');
       this._input.value = '';
       this.render('');
       setTimeout(() => this._input.focus(), 50);
+    },
+
+    close() {
+      if (!this._el?.classList.contains('is-open')) return;
+      this._el.classList.remove('is-open');
+      this._el.setAttribute('aria-hidden', 'true');
+      this._input.setAttribute('aria-expanded', 'false');
+      if (this._returnFocus instanceof HTMLElement) this._returnFocus.focus();
     },
 
     build() {
       if (this._el) return;
       const el = document.createElement('div');
       el.className = 'search-palette';
+      el.setAttribute('aria-hidden', 'true');
       el.innerHTML = `
-        <div class="search-palette__panel" role="dialog" aria-modal="true">
-          <input type="text" class="search-palette__input" placeholder="Buscar conceptos, clases, unidades..." autocomplete="off">
-          <div class="search-palette__results"></div>
+        <div class="search-palette__panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+          <h2 class="sr-only" id="search-title">Buscar en el campus</h2>
+          <label class="sr-only" for="global-search-input">Buscar conceptos, clases, unidades y herramientas</label>
+          <input type="search" id="global-search-input" class="search-palette__input"
+                 placeholder="Buscar conceptos, clases, unidades y herramientas..." autocomplete="off"
+                 role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false">
+          <div class="search-palette__results" id="search-results" role="listbox" aria-live="polite"></div>
         </div>`;
-      el.addEventListener('click', (e) => { if (e.target === el) el.classList.remove('is-open'); });
+      el.addEventListener('click', event => {
+        if (event.target === el) this.close();
+      });
       this._el = el;
       this._input = el.querySelector('.search-palette__input');
       this._results = el.querySelector('.search-palette__results');
       this._input.addEventListener('input', () => this.render(this._input.value));
+      this._input.addEventListener('keydown', event => this._handleKeydown(event));
+      this._results.addEventListener('click', event => {
+        if (event.target.closest('a')) this.close();
+      });
       document.body.appendChild(el);
+    },
+
+    _resolvePath(href) {
+      if (!href || href === '#') return href || '#';
+      if (location.pathname.includes('/units/')) return href.replace(/^units\//, '');
+      return href;
     },
 
     collect() {
       const data = CAMPUS_DATA;
       const items = [];
-      (data.CONCEPTOS || []).forEach(c => items.push({
-        title: c.termino, meta: 'Glosario', icon: 'book', href: c.href || 'glosario.html'
+      (data.CONCEPTOS || []).forEach(concept => items.push({
+        title: concept.termino,
+        meta: `Glosario · Unidad ${concept.unidad}`,
+        icon: 'book',
+        href: concept.href || 'units/glosario.html'
       }));
-      (data.PROGRAMA || []).forEach(p => {
-        if (p.tipo === 'clase' || p.tipo === 'examen') {
+      (data.PROGRAMA || []).forEach(entry => {
+        if (entry.tipo === 'clase' || entry.tipo === 'examen') {
           items.push({
-            title: p.titulo, meta: p.unidad ? `Unidad ${p.unidad}` : 'Cronograma',
-            icon: 'calendar', href: p.href || '#'
+            title: entry.titulo,
+            meta: entry.unidad ? `Clase · Unidad ${entry.unidad}` : 'Evaluación',
+            icon: 'calendar',
+            href: entry.href || 'index.html#cronograma'
           });
         }
       });
-      (data.UNIDADES || []).forEach(u => items.push({
-        title: `Unidad ${u.numero}: ${u.titulo}`, meta: 'Unidad', icon: 'stack', href: u.href
+      (data.UNIDADES || []).forEach(unit => items.push({
+        title: `Unidad ${unit.numero}: ${unit.titulo}`,
+        meta: 'Unidad',
+        icon: 'stack',
+        href: unit.href
       }));
-      return items;
+      [
+        ['Lector de PDFs', 'Herramienta de lectura', 'pdf', 'units/lector-pdf.html'],
+        ['Mapa conceptual', 'Herramienta de estudio', 'map', 'units/mapa.html'],
+        ['Glosario', 'Herramienta de consulta', 'book', 'units/glosario.html'],
+        ['Quiz de pulsión y sexualidad', 'Autoevaluación · Unidad 3', 'quiz', 'units/quiz-u3.html'],
+        ['Tutor de estudio', 'Herramienta formativa', 'sparkles', 'units/tutor-ia.html'],
+        ['Simulador de casos', 'Herramienta formativa', 'microscope', 'units/simulador.html'],
+      ].forEach(([title, meta, icon, href]) => items.push({ title, meta, icon, href }));
+
+      return items.map(item => ({ ...item, href: this._resolvePath(item.href) }));
     },
 
     render(query) {
-      const q = query.trim().toLowerCase();
+      const q = query.trim().toLocaleLowerCase('es');
       let items = this.collect();
       if (q) {
-        items = items.filter(i =>
-          i.title.toLowerCase().includes(q) || i.meta.toLowerCase().includes(q)
+        items = items.filter(item =>
+          item.title.toLocaleLowerCase('es').includes(q) || item.meta.toLocaleLowerCase('es').includes(q)
         );
       }
+      items = items.slice(0, 10);
+      this._activeIndex = -1;
+      this._input.removeAttribute('aria-activedescendant');
+
       if (!items.length) {
         this._results.innerHTML = `<div class="search-palette__empty">Sin resultados para "${this._escape(query)}"</div>`;
         return;
       }
-      this._results.innerHTML = items.slice(0, 8).map(i => `
-        <a class="search-palette__result" href="${i.href}">
-          <span class="search-palette__result-icon">${ICONS.svg(i.icon, 18)}</span>
+      this._results.innerHTML = items.map((item, index) => `
+        <a class="search-palette__result" id="search-result-${index}" role="option" aria-selected="false"
+           href="${this._escape(item.href)}">
+          <span class="search-palette__result-icon">${ICONS.svg(item.icon, 18)}</span>
           <span>
-            <div>${i.title}</div>
-            <div class="search-palette__result-meta">${i.meta}</div>
+            <span class="search-palette__result-title">${this._escape(item.title)}</span>
+            <span class="search-palette__result-meta">${this._escape(item.meta)}</span>
           </span>
         </a>`).join('');
     },
 
-    _escape(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    _handleKeydown(event) {
+      const results = [...this._results.querySelectorAll('.search-palette__result')];
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this.close();
+        return;
+      }
+      if (!results.length) return;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        this._setActive((this._activeIndex + 1) % results.length, results);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        this._setActive((this._activeIndex - 1 + results.length) % results.length, results);
+      } else if (event.key === 'Enter' && this._activeIndex >= 0) {
+        event.preventDefault();
+        results[this._activeIndex].click();
+      }
+    },
+
+    _setActive(index, results) {
+      results.forEach((result, resultIndex) => {
+        const active = resultIndex === index;
+        result.classList.toggle('is-active', active);
+        result.setAttribute('aria-selected', String(active));
+      });
+      this._activeIndex = index;
+      const activeResult = results[index];
+      this._input.setAttribute('aria-activedescendant', activeResult.id);
+      activeResult.scrollIntoView({ block: 'nearest' });
+    },
+
+    _escape(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[character]));
+    }
   };
 
   // Atajos de teclado
-  document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
+  document.addEventListener('keydown', event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
       Search.open();
     }
-    if (e.key === 'Escape') Search._el && Search._el.classList.remove('is-open');
+    if (event.key === 'Escape') Search.close();
   });
 
   /* ========================================================================
@@ -351,6 +511,7 @@
       const links = [
         { key: 'inicio', label: 'Inicio', href: `${depth}index.html` },
         { key: 'unidades', label: 'Unidades', href: `${depth}index.html#unidades` },
+        { key: 'herramientas', label: 'Herramientas', href: `${depth}index.html#herramientas` },
         { key: 'cronograma', label: 'Cronograma', href: `${depth}index.html#cronograma` },
         { key: 'final', label: 'Final', href: `${depth}index.html#final` },
       ];

@@ -120,7 +120,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         submitBtn.disabled = false;
                         submitBtn.innerText = "Enviar a la Cátedra IA";
                         feedbackDiv.className = 'ai-eval-feedback error';
-                        feedbackDiv.innerHTML = `⚠️ **Error de evaluación:** No pudimos contactar a la Cátedra IA. Detalle: *${err.message}*. Configura tu API Key en la pantalla de inicio o el Tutor IA.`;
+                        const detail = err instanceof Error ? err.message : 'Error desconocido';
+                        feedbackDiv.textContent = `⚠️ Error de evaluación: no pudimos contactar a la Cátedra IA. Detalle: ${detail}. Configura tu API Key en la pantalla de inicio o el Tutor IA.`;
                         sendHeight();
                     });
             } else {
@@ -129,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     submitBtn.disabled = false;
                     submitBtn.innerText = "Enviar a la Cátedra IA";
                     feedbackDiv.className = 'ai-eval-feedback show';
-                    feedbackDiv.innerHTML = `<strong>[Modo Simulación]</strong> Tu respuesta sobre <em>"${studentAnswer.substring(0, 30)}..."</em> ha sido evaluada de manera offline. Para recibir análisis conceptual en tiempo real sobre tu respuesta, asegúrate de importar el helper de IA y tener una API Key guardada.`;
+                    feedbackDiv.textContent = `[Modo Simulación] Tu respuesta sobre "${studentAnswer.substring(0, 30)}..." fue evaluada de manera offline. Para recibir análisis conceptual en tiempo real, importa el helper de IA y configura una API Key.`;
                     sendHeight();
                 }, 1000);
             }
@@ -156,8 +157,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Altura del iframe parent
     function sendHeight() {
         const height = document.body.scrollHeight;
-        if (window.parent) {
-            window.parent.postMessage({ height: height }, '*');
+        if (window.parent && window.parent !== window) {
+            let targetOrigin = '*';
+            try {
+                if (document.referrer) targetOrigin = new URL(document.referrer).origin;
+            } catch {
+                // Mantener compatibilidad cuando el contenedor no informa origen.
+            }
+            window.parent.postMessage({ height: height }, targetOrigin);
         }
     }
 

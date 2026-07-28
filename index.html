@@ -48,38 +48,57 @@
       </div>
     </section>
 
-    <!-- ==================== HERRAMIENTAS (Ocultado temporalmente) ==================== -->
-    <!--
+    <!-- ==================== HERRAMIENTAS ==================== -->
     <section class="section" id="herramientas">
       <div class="section-head">
         <h2 class="section-head__title">Herramientas de estudio</h2>
-        <p class="section-head__subtitle">Lector de PDFs con las anotaciones de la cátedra, mapa conceptual y glosario de términos clave.</p>
+        <p class="section-head__subtitle">Recursos para leer, relacionar conceptos, practicar y preparar las evaluaciones con distintos recorridos.</p>
       </div>
       <div class="tool-grid">
         <a href="units/lector-pdf.html" class="card card--hoverable tool-card">
           <div class="tool-card__icon" id="icon-pdf"></div>
           <div>
             <div class="tool-card__title">Lector de PDFs</div>
-            <div class="tool-card__desc">Textos con anotaciones de la cátedra.</div>
+            <div class="tool-card__desc">Bibliografía con guías y anotaciones de la cátedra.</div>
           </div>
         </a>
         <a href="units/mapa.html" class="card card--hoverable tool-card">
           <div class="tool-card__icon" id="icon-map"></div>
           <div>
             <div class="tool-card__title">Mapa conceptual</div>
-            <div class="tool-card__desc">Grafo navegable de la materia.</div>
+            <div class="tool-card__desc">Recorrido navegable por las relaciones centrales del programa.</div>
           </div>
         </a>
         <a href="units/glosario.html" class="card card--hoverable tool-card">
           <div class="tool-card__icon" id="icon-glo"></div>
           <div>
             <div class="tool-card__title">Glosario</div>
-            <div class="tool-card__desc">Términos clave y sus definiciones.</div>
+            <div class="tool-card__desc">Definiciones breves con acceso a la clase correspondiente.</div>
+          </div>
+        </a>
+        <a href="units/quiz-u3.html" class="card card--hoverable tool-card">
+          <div class="tool-card__icon" id="icon-quiz"></div>
+          <div>
+            <div class="tool-card__title">Quiz de pulsión y sexualidad</div>
+            <div class="tool-card__desc">Ocho preguntas con devolución inmediata para repasar la Unidad 3.</div>
+          </div>
+        </a>
+        <a href="units/tutor-ia.html" class="card card--hoverable tool-card">
+          <div class="tool-card__icon" id="icon-tutor"></div>
+          <div>
+            <div class="tool-card__title">Tutor de estudio</div>
+            <div class="tool-card__desc">Orientación conceptual en modo simulación o con una clave propia.</div>
+          </div>
+        </a>
+        <a href="units/simulador.html" class="card card--hoverable tool-card">
+          <div class="tool-card__icon" id="icon-sim"></div>
+          <div>
+            <div class="tool-card__title">Simulador de casos</div>
+            <div class="tool-card__desc">Entrevistas educativas basadas en casos históricos del programa.</div>
           </div>
         </a>
       </div>
     </section>
-    -->
 
     <!-- ==================== CRONOGRAMA ==================== -->
     <section class="section" id="cronograma">
@@ -100,7 +119,7 @@
           </span>
           <span>
             <span id="timeline-toggle-title" style="display: block; font-weight: 700; color: var(--text-strong); font-size: var(--text-base);">Ver Clases y Cronograma</span>
-            <span style="display: block; font-size: var(--text-xs); color: var(--text-muted);" id="timeline-toggle-subtitle">10 / 10 clases dictadas (Cursada concluida) · Activar para expandir</span>
+            <span style="display: block; font-size: var(--text-xs); color: var(--text-muted);" id="timeline-toggle-subtitle">Calculando avance de la cursada…</span>
           </span>
         </span>
         <span class="tl-item__chevron" id="timeline-toggle-chevron" aria-hidden="true">
@@ -253,8 +272,8 @@
 
   <!-- Scripts: orden importa (icons → data → ui) -->
   <script src="assets/icons.js"></script>
-  <script src="assets/data.js"></script>
-  <script src="assets/ui.js?v=2"></script>
+  <script src="assets/data.js?v=3"></script>
+  <script src="assets/ui.js?v=3"></script>
   <script>
     /* =====================================================================
        Render del index: lee CAMPUS_DATA y rellena el DOM
@@ -389,7 +408,7 @@
       /* ---- CRONOGRAMA ---- */
       const timeline = document.getElementById('timeline');
       timeline.innerHTML = PROGRAMA.map(p => {
-        const dias = p._days;
+        const dias = D.daysUntil(p.fecha);
         let extraClass = '';
         let badge = '';
 
@@ -459,9 +478,13 @@
       });
 
       /* ---- Progreso del cronograma ---- */
-      const clasesTotal = PROGRAMA.filter(p => p.tipo === 'clase').length;
-      const clasesPasadas = clasesTotal; // Dimos todo ya: 10/10
-      document.getElementById('crono-progress').textContent = `${clasesPasadas} / ${clasesTotal} clases dictadas`;
+      const clases = PROGRAMA.filter(p => p.tipo === 'clase');
+      const clasesTotal = clases.length;
+      const clasesPasadas = clases.filter(p => D.daysUntil(p.fecha) <= 0).length;
+      const cursadaConcluida = clasesPasadas === clasesTotal;
+      const progressSummary = `${clasesPasadas} / ${clasesTotal} clases dictadas${cursadaConcluida ? ' (Cursada concluida)' : ''}`;
+      document.getElementById('crono-progress').textContent = progressSummary;
+      document.getElementById('timeline-toggle-subtitle').textContent = `${progressSummary} · Activar para expandir`;
 
       /* ---- Año del footer ---- */
       document.getElementById('year').textContent = new Date().getFullYear();
@@ -482,8 +505,8 @@
         timelineChevron.style.color = expanded ? 'var(--accent-contrast)' : 'var(--text-muted)';
         timelineTitle.textContent = expanded ? 'Ocultar Clases y Cronograma' : 'Ver Clases y Cronograma';
         timelineSubtitle.textContent = expanded
-          ? '10 / 10 clases dictadas (Cursada concluida) · Activar para contraer'
-          : '10 / 10 clases dictadas (Cursada concluida) · Activar para expandir';
+          ? `${progressSummary} · Activar para contraer`
+          : `${progressSummary} · Activar para expandir`;
       });
     })();
   </script>

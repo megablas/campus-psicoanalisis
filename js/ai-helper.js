@@ -5,19 +5,20 @@
 
 const PsicoAI = {
     storageKey: 'psico_campus_gemini_key',
-    modelName: 'gemini-1.5-flash',
+    modelName: 'gemini-3.5-flash',
 
-    // Obtener la clave guardada
+    // La clave vive sólo durante la pestaña actual y se elimina al cerrarla.
     getApiKey() {
-        return localStorage.getItem(this.storageKey) || '';
+        // Limpiar claves persistentes guardadas por versiones anteriores.
+        localStorage.removeItem(this.storageKey);
+        return sessionStorage.getItem(this.storageKey) || '';
     },
 
-    // Guardar la clave
     setApiKey(key) {
         if (key) {
-            localStorage.setItem(this.storageKey, key.trim());
+            sessionStorage.setItem(this.storageKey, key.trim());
         } else {
-            localStorage.removeItem(this.storageKey);
+            sessionStorage.removeItem(this.storageKey);
         }
     },
 
@@ -67,23 +68,26 @@ const PsicoAI = {
                 border: 1px solid rgba(0, 0, 0, 0.05);
                 transform: translateY(20px);
                 transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-            " id="ai-modal-card">
+            " id="ai-modal-card" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #1e293b; margin: 0;">Configuración de Psico-IA</h3>
-                    <button id="ai-modal-close" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b; line-height: 1;">&times;</button>
+                    <h3 id="ai-modal-title" style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #1e293b; margin: 0;">Configuración de Psico-IA</h3>
+                    <button id="ai-modal-close" type="button" aria-label="Cerrar configuración" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b; line-height: 1;">&times;</button>
                 </div>
-                <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem;">
+                <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.75rem;">
                     Para interactuar libremente con las herramientas de IA, necesitas una <strong>Gemini API Key</strong> gratuita de Google.
                 </p>
+                <p style="color: #64748b; font-size: 0.82rem; line-height: 1.5; margin-bottom: 1.5rem;">
+                    La clave se conserva sólo en esta pestaña. Al usar Gemini, tu consulta se envía a Google. No incluyas datos personales ni información clínica real.
+                </p>
                 <div style="background: #f8fafc; border-radius: 16px; padding: 1rem; margin-bottom: 1.5rem; border: 1px solid #e2e8f0;">
-                    <a href="https://aistudio.google.com/" target="_blank" style="color: #0d9488; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 8px; font-size: 0.9rem;">
+                    <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" style="color: #0d9488; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 8px; font-size: 0.9rem;">
                         <span>🔑 Obtener API Key gratis en Google AI Studio</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
                     </a>
                 </div>
                 <div style="margin-bottom: 1.5rem;">
                     <label for="ai-key-input" style="display: block; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: #475569; margin-bottom: 0.5rem; letter-spacing: 0.5px;">Gemini API Key</label>
-                    <input type="password" id="ai-key-input" placeholder="AIzaSy..." value="${currentKey}" style="
+                    <input type="password" id="ai-key-input" placeholder="AIzaSy..." autocomplete="off" style="
                         width: 100%;
                         padding: 0.9rem 1.1rem;
                         border-radius: 12px;
@@ -132,16 +136,29 @@ const PsicoAI = {
 
         // Focus del input
         const input = document.getElementById('ai-key-input');
+        input.value = currentKey;
         input.focus();
 
+        const previousFocus = document.activeElement;
         const closeModal = () => {
             modal.style.opacity = '0';
             card.style.transform = 'translateY(20px)';
-            setTimeout(() => modal.remove(), 300);
+            modal.removeEventListener('keydown', handleKeydown);
+            setTimeout(() => {
+                modal.remove();
+                if (previousFocus instanceof HTMLElement) previousFocus.focus();
+            }, 300);
+        };
+        const handleKeydown = (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeModal();
+            }
         };
 
         // Eventos
         document.getElementById('ai-modal-close').onclick = closeModal;
+        modal.addEventListener('keydown', handleKeydown);
         modal.onclick = (e) => {
             if (e.target === modal) closeModal();
         };
@@ -188,7 +205,7 @@ const PsicoAI = {
             return this.getMockResponse(systemInstruction, userMessage);
         }
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.modelName}:generateContent?key=${apiKey}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.modelName}:generateContent`;
 
         // Formatear el historial y el mensaje actual según la estructura de Gemini
         const formattedContents = [];
@@ -222,7 +239,8 @@ const PsicoAI = {
             const response = await fetch(url, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'x-goog-api-key': apiKey
                 },
                 body: JSON.stringify(requestBody)
             });
