@@ -24,3 +24,8 @@ Mega_Resumen_Clase_13*.docx
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Material docente que no va al repo publico: la guia del parcial y el examen
+# final se respaldan aparte, en el backup privado.
+scratch/
+Examen_Final_Psicoanalisis_UFLO.docx

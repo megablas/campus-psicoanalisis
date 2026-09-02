@@ -370,6 +370,7 @@
         ['Mapa conceptual', 'Herramienta de estudio', 'map', 'units/mapa.html'],
         ['Glosario', 'Herramienta de consulta', 'book', 'units/glosario.html'],
         ['Quiz de pulsión y sexualidad', 'Autoevaluación · Unidad 3', 'quiz', 'units/quiz-u3.html'],
+        ['Laboratorio de respuestas', 'Escritura y práctica para parciales', 'notes', 'units/laboratorio-respuestas.html'],
         ['Tutor de estudio', 'Herramienta formativa', 'sparkles', 'units/tutor-ia.html'],
         ['Simulador de casos', 'Herramienta formativa', 'microscope', 'units/simulador.html'],
       ].forEach(([title, meta, icon, href]) => items.push({ title, meta, icon, href }));
