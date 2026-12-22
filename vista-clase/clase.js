@@ -107,6 +107,20 @@ function abrirEje(i){
   d.querySelector('summary').focus({preventScroll:true});
   d.scrollIntoView({block:'start'});
 }
+function ateneoEje(i){
+  const url=new URL('https://campus.uflo.edu.ar/mod/forum/view.php?id=1074864');
+  url.searchParams.set('eje','C'+number+'E'+String(i+1).padStart(2,'0'));
+  const ver=url.href;
+  url.searchParams.set('nuevo','1');
+  return `<section class="ateneo-eje" aria-label="Ateneo del eje ${i+1}">
+    <div class="tag">${icon('message')} Ateneo · Eje ${i+1}</div>
+    <div class="acciones-ateneo">
+      <a href="${ver}" target="_blank" rel="noopener">Ver consultas del eje</a>
+      <a href="${url.href}" target="_blank" rel="noopener">Abrir debate ${icon('arrowRight',16)}</a>
+    </div>
+    <small>Se abre en Moodle. Tu lectura queda en esta pestaña.</small>
+  </section>`;
+}
 function desarrolloEje(i){
   const g=guiasDeLectura[lesson.id][i];
   const pasaje=pdfs[i][0].href+'#page='+g.pagina;
@@ -128,7 +142,8 @@ function desarrolloEje(i){
       <details><summary><span class="mostrar">Ver una respuesta posible</span><span class="ocultar">Ocultar respuesta</span>${icon('chevronDown')}</summary><p>${g.respuesta}</p></details>
     </section>
     ${foco||extra?`<details class="eje-claves"><summary>Claves para volver al texto${icon('chevronDown')}</summary><div>${foco}${extra}</div></details>`:''}
-    <div class="reading-actions">${pdf(i,'light')}<button class="enlace-eje" data-enlace="eje-${i+1}">Copiar enlace al eje</button></div>`;
+    <div class="reading-actions">${pdf(i,'light')}<button class="enlace-eje" data-enlace="eje-${i+1}">Copiar enlace al eje</button></div>
+    ${ateneoEje(i)}`;
 }
 function guide(){
   const portada=$('#apertura');

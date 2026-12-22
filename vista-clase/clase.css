@@ -206,3 +206,12 @@ footer{font-size:12px}
   .tabs #sections .extendida{display:none}
 }
 
+
+.ateneo-eje{padding:18px 20px;background:#f4f3fb;border-radius:14px;color:var(--accent)}
+.ateneo-eje .tag{display:flex;align-items:center;gap:8px;color:inherit}
+.acciones-ateneo{display:flex;align-items:center;flex-wrap:wrap;gap:4px 24px;margin:8px 0}
+.acciones-ateneo a{min-height:44px;font-size:15px;font-weight:650}
+.acciones-ateneo a:first-child{border-radius:24px;background:var(--accent);color:white;padding:10px 16px}
+.acciones-ateneo a:hover{text-decoration:underline}
+.ateneo-eje small{display:block;font-size:13px;color:var(--muted)}
+@container article (width < 25rem){.acciones-ateneo a{width:100%;justify-content:center}.ateneo-eje{padding:14px}}
