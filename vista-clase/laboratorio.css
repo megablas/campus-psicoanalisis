@@ -1,0 +1,36 @@
+#cases{display:grid;align-items:stretch;scroll-margin-top:12px;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+#cases a{border:1px solid var(--line);padding:15px 18px;border-radius:14px;gap:15px;line-height:1.25;font-size:17px}
+#cases a:hover{border-color:var(--accent)}
+#cases a[aria-current]{background:var(--ink);color:white;border-color:var(--ink)}
+#cases b{font:italic 500 34px var(--serif);padding-top:5px;color:var(--accent)}
+#cases a[aria-current] b{color:#c9c4ff}
+#cases small{display:block;font-size:13px;margin-top:4px}
+#cases a[aria-current] small{color:#d6d5e3}
+#scene .stage{display:flex;align-items:center;gap:16px}
+.track{display:flex;gap:5px}
+.track i{height:4px;width:26px;border-radius:4px;background:var(--line)}
+.track i.filled{background:var(--accent)}
+#scene blockquote{border-left:3px solid var(--accent);padding:3px 0 0 22px;margin:26px 0;font:italic 500 clamp(25px,2.25vw,34px)/1.24 var(--serif);color:var(--accent)}
+#scene .question{font-weight:620;color:var(--ink)}
+#write{display:none}
+@media(max-width:780px){#write{display:flex;color:var(--accent);font-weight:650;font-size:14px;margin:10px 0 16px}}
+#scene .actions{border-top:1px solid var(--line);padding-top:22px;justify-content:space-between}
+#scene .actions a:last-child{margin-left:auto}
+#scene summary{font-weight:650;color:var(--accent);padding:14px 0}
+#scene details p{font-size:16px;margin-bottom:14px}
+.box label{font:inherit;color:inherit}
+.box p{margin-bottom:2px}
+.box textarea{min-height:115px;margin:12px 0 4px}
+#export{margin-top:14px;color:var(--accent);font-size:14px;font-weight:700}
+#export:disabled{color:var(--muted);cursor:default}
+#source{display:grid;gap:8px;margin:20px 4px;font-size:14px;color:var(--muted)}
+#source a{color:var(--accent);font-weight:650}
+@media(max-width:780px){
+#cases{gap:6px;margin-top:16px}
+#cases a{display:block;padding:10px 7px;font-size:14px}
+#cases b{display:block;font-size:21px;padding:0}
+#cases small{display:none}
+#scene .actions{gap:8px;font-size:14px}
+#scene .primary{padding:11px 14px}
+#scene p{font-size:17px}
+}

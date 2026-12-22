@@ -1,0 +1,24 @@
+.comparacion{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45;text-align:left;overflow-wrap:break-word}
+.comparacion caption{text-align:left;font-weight:700;font-size:18px;margin-bottom:12px}
+.comparacion th,.comparacion td{vertical-align:top;border-bottom:1px solid var(--line);padding:12px 14px}
+.comparacion th{font-weight:640}
+.comparacion th:first-child{width:30%}
+.comparacion thead{background:var(--pale);color:var(--accent)}
+#content>.tag+h2{margin-top:10px}
+#content .ejercicio{padding:20px 24px;background:#fff;border-left:3px solid var(--accent);border-radius:0 12px 12px 0}
+.ejercicio p,.cierreUnidad p{margin:9px 0 14px}
+.ejercicio a{font-size:15px;font-weight:650;color:var(--accent)}
+.ejercicio a:hover{text-decoration:underline}
+#content .ampliar{margin-top:38px;font-size:30px}
+.cierreUnidad{border-top:1px solid var(--line);margin:0;padding-top:26px}
+#apertura:not([hidden])+.layout{margin-top:44px;gap:6%}
+#routes .box{background:#f0efec}
+#routes .course{border-color:#dcdad6}
+
+@media(max-width:780px){
+  .comparacion{font-size:clamp(13px,3.7vw,16px);hyphens:auto}
+  .comparacion td,.comparacion th{padding:10px 6px}
+  #apertura:not([hidden])+.layout{margin-top:30px;gap:28px}
+  #content .ejercicio{padding:16px}
+  #content p{font-size:17px}
+}

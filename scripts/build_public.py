@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 from html.parser import HTMLParser
@@ -23,6 +24,43 @@ ROOT_FILES = (
     "pautas_foro_consultas.html",
 )
 PUBLIC_DIRS = ("assets", "js", "units")
+BASE = "/campus-psicoanalisis"
+
+
+def build_campus() -> None:
+    """Reproduce las rutas de vista-clase/serve.py en GitHub Pages."""
+    source = ROOT / "vista-clase"
+    public = DIST / "vista-clase"
+    public.mkdir()
+    shutil.copytree(source / "fonts", public / "fonts")
+
+    def render(template: Path, target: Path) -> None:
+        text = template.read_text(encoding="utf-8")
+        # Las plantillas y sus scripts generan rutas desde la raíz en localhost.
+        # Conservar fragmentos, separadores de cadenas y enlaces externos.
+        text = re.sub(r"""((?:href|src)=["']|['"](?=(?:/units/|/contenido/|/\#)))/""",
+                      lambda m: m[1] + BASE + "/", text)
+        text = re.sub(r"""([?>]'|href=')/'\+""", lambda m: m[1] + BASE + "/'+", text)
+        text = text.replace(BASE + "/contenido/", BASE + "/units/contenido-")
+        target.write_text(text, encoding="utf-8")
+
+    for file in source.iterdir():
+        if file.suffix in {".css", ".png"}:
+            shutil.copy2(file, public / file.name)
+        elif file.suffix == ".js" or file.name == "laboratorio.html":
+            render(file, public / file.name)
+
+    render(source / "inicio.html", DIST / "index.html")
+    units = DIST / "units"
+    shutil.copy2(units / "simulador.html", units / "casos.html")
+    for name in ("mapa", "glosario", "simulador"):
+        render(source / "herramientas.html", units / f"{name}.html")
+    for page in list(units.glob("*.html")):
+        if re.fullmatch(r"clase-\d{2}|unit[1-4]", page.stem):
+            # Mantener la base de los enlaces relativos de las fuentes.
+            page.rename(units / ("contenido-" + page.name))
+            template = "index.html" if page.stem.startswith("clase-") else "unidad.html"
+            render(source / template, page)
 
 
 class LinkCollector(HTMLParser):
@@ -56,6 +94,7 @@ def copy_public_files() -> None:
         for pdf in unit_dir.glob("*.pdf"):
             shutil.copy2(pdf, destination / pdf.name)
 
+    build_campus()
     (DIST / ".nojekyll").touch()
 
 
@@ -64,7 +103,9 @@ def resolve_local(page: Path, raw_url: str) -> Path | None:
         return None
 
     parsed = urlsplit(raw_url)
-    relative = unquote(parsed.path)
+    relative = unquote(parsed.path).removeprefix(BASE + "/")
+    if parsed.path.startswith(BASE + "/"):
+        return (DIST / relative).resolve()
     if not relative:
         return None
 

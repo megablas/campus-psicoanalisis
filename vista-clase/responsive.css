@@ -1,0 +1,135 @@
+/* Reglas comunes a las cinco plantillas del campus */
+:root {
+  --body:clamp(1.04rem,1rem + .17vw,1.125rem);
+  --edge:max(1rem,env(safe-area-inset-left),env(safe-area-inset-right));
+  --bottom:env(safe-area-inset-bottom,0px);
+  scroll-padding-block:1rem calc(1rem + var(--dock,0px));
+}
+.wrap{width:min(76.5rem,100% - 2 * max(var(--edge),4vw))}
+header{padding-top:env(safe-area-inset-top);position:relative;z-index:4}
+header #global{top:100%}
+main>h1,.hero h1,.definitions h2,#detail h2{overflow-wrap:anywhere;hyphens:auto}
+main>h1{font-size:clamp(2.125rem,1.45rem + 3.55vw,4.18rem)}
+.hero h1{font-size:clamp(2.15rem,1.48rem + 3.4vw,4.12rem)}
+.heading,.crumb,footer{flex-wrap:wrap}
+footer.wrap{height:auto;padding-block:1.5rem calc(1.5rem + var(--bottom))}
+.hero,.more>*,#shelf>*,.layout>*,.mapLayout>*,.definitions section>*,.entry>*{min-width:0}
+.entry strong,#shelf h3,.book,.comparacion{overflow-wrap:anywhere}
+.hero .actions a,#global a,#menu,#sections a,.light,.primary,.choice,.pill,.tools>*,#reader,#close,.related,.glink,.irEje{min-height:2.75rem}
+button:focus-visible,a:focus-visible{outline-offset:2px}
+.tabs{container:tabs / inline-size}
+.tabs #sections{flex-wrap:wrap;row-gap:0}
+@container tabs (width < 41rem){
+  .tabs #sections{font-size:clamp(.875rem,.78rem + .52cqi,1rem);gap:0 .38rem;width:100%;justify-content:space-between}
+  .tabs #sections .extendida{display:none}
+}
+#content{container:article / inline-size}
+#content p,#content li,.texto p{font-size:var(--body);line-height:var(--leading,1.65)}
+body[data-size=large]{--body:1.31rem}
+body[data-size=xl]{--body:1.5rem}
+:is(.lesson,.unit) #content,.texto p{width:100%;max-width:var(--measure);margin-inline:auto}
+.focus .layout{align-items:center}
+.focus #routes{width:100%}
+.focus .tabs .date{display:none}
+#reader b{font:600 1.2rem var(--serif);color:var(--accent)}
+.unit #reader{margin-left:auto;color:var(--accent);font-weight:650}
+#readingSettings{width:min(26rem,94vw)}
+#readingSettings label{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.85rem 0;border-bottom:1px solid var(--line)}
+#readingSettings select{font:inherit;color:var(--ink);border:1px solid var(--line);background:white;border-radius:.6rem;padding:.55rem;min-height:44px}
+#readingSettings label:last-of-type{justify-content:start;cursor:pointer}
+#focus{accent-color:var(--accent);height:1.25rem;width:1.25rem}
+#readingSettings p{margin-top:1rem;font-size:.875rem;color:var(--muted)}
+dialog[open]{max-height:calc(var(--visible-height,100dvh) - 1.5rem);padding:clamp(1rem,4vw,1.65rem);overscroll-behavior:contain}
+dialog .row{flex-wrap:wrap}
+dialog#notes[open]{inset-block:var(--visible-top,0px) auto;margin-block:max(.5rem,calc((var(--visible-height,100dvh) - 32rem)/2))}
+#notes #memo{height:clamp(5rem,calc(var(--visible-height,100dvh) - 15rem),18rem);min-height:5rem}
+textarea{scroll-margin-block:1rem;max-height:60dvh}
+#passage[hidden]{display:none}
+.lesson .tools{gap:.25rem 1rem;justify-content:space-between}
+.lesson .tools>*{font-size:.9rem;font-weight:600;gap:.4rem}
+.lesson .tools svg{color:var(--accent)}
+.lesson:not(.focus) aside{display:flex;flex-direction:column-reverse;gap:1rem}
+.lesson .tools{margin:0;padding:0;border-top:none;border-bottom:1px solid var(--line)}
+.lesson #context{max-height:calc(100dvh - 9rem);overflow:auto;padding:4px}
+#rTabs button,.numbers button,.letters button{min-width:2.75rem;min-height:2.75rem;justify-content:center}
+@container article (width < 32rem){
+  .rHead{align-items:flex-start;flex-direction:column}
+  #rActual .choice,.book,.ejercicio{padding:.85rem}
+  .book{flex-direction:column;align-items:flex-start}
+  #rLista textarea{min-height:min(9rem,40dvh)}
+  #rLista .actions{gap:.65rem}
+  .comparacion td,.comparacion th{padding:.55rem .35rem}
+}
+/* Barra accesible al pie mientras la columna lateral queda debajo de la lectura. */
+:root:has(.lesson){--dock:calc(4rem + var(--bottom))}
+.lesson{padding-bottom:var(--dock)}
+.lesson #notice:not(:empty){bottom:calc(var(--dock) + .7rem);z-index:5}
+.lesson .tools,.lesson.focus .tools{
+  position:fixed;inset:auto 0 0;z-index:3;
+  background:var(--bg);border-top:1px solid var(--line);
+  padding:.35rem max(var(--edge),50vw - 16rem) calc(.35rem + var(--bottom));
+  box-shadow:0 -5px 16px #1615330c;
+}
+@media(width < 60em){
+  .lesson:not(.focus) .layout,.unit:not(.focus) .layout{display:flex;flex-direction:column;gap:1.8rem}
+  :is(.lesson,.unit) :is(article,aside){width:100%;position:static}
+  .lesson #context{max-height:none;overflow:visible}
+  .lesson .crumb a span{display:none}
+}
+@media(width >= 60em){
+  :root:has(.lesson:not(.focus)){--dock:0px}
+  .lesson:not(.focus) .layout,.unit:not(.focus) .layout{grid-template-columns:minmax(0,1fr) max(19rem,31%);column-gap:4%}
+  .lesson:not(.focus) .tools{position:static;padding:0;box-shadow:none;border-top:0}
+}
+@media(width < 23em){
+  .lesson .tools{gap:.25rem}
+  .lesson .tools>*{font-size:.835rem;gap:.25rem}
+}
+@media(any-pointer:coarse),(height < 31em){
+  .editing .lesson .tools{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+
+/* Un panel de definición requiere espacio para el término y sus enlaces. */
+#app{container:study / inline-size}
+.mapLayout>div:first-child{container:graph / inline-size}
+.mapBack{display:none}
+.mapLayout{grid-template-columns:minmax(0,2fr) minmax(17rem,1fr)}
+#detail{overflow-wrap:anywhere;scroll-margin-top:4rem}
+#graph .node{overflow-wrap:anywhere;hyphens:auto}
+@container study (width < 54rem){
+  .mapLayout,.definitions section{grid-template-columns:minmax(0,1fr);gap:1rem}
+  .mapBack{display:flex;justify-self:start}
+  #graph{--stacked:1}
+  #detail{position:static}
+  .definitions section>div:last-child{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+  .definitions a:not(.light){margin:0}
+  #app .layout{display:flex;flex-direction:column;gap:1.4rem}
+  #app .layout>*{width:100%;position:static}
+  #app .layout:has(.review){flex-direction:column-reverse}
+}
+@container graph (width < 30rem){
+  #graph{--compact:1}
+  .mapTop h2{font-size:1.42rem}
+  #graph.list .node{font-size:.98rem;gap:1rem;padding:.8rem}
+  #graph.list small{white-space:nowrap}
+  #graph.network .node{font-size:.85rem}
+}
+@container study (width < 32rem){
+  .filters{grid-template-columns:minmax(0,1fr)}
+  #coverage .row{flex-wrap:wrap}
+  #app select{padding-inline:.6rem}
+}
+
+#all,#scene button,#export,.entry button,.review button,.rHead a,#retry,#rExport{min-height:2.75rem}
+#cases a{min-width:0;overflow-wrap:anywhere}
+@media(width < 60em){
+  main:has(#cases) .layout{display:flex;flex-direction:column;gap:1.5rem}
+  main:has(#cases) .layout>*{position:static;width:100%}
+}
+@media(width < 48em){
+  #shelf a>div:last-child{min-width:0}
+  .heading{gap:.5rem}
+}

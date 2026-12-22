@@ -1,0 +1,43 @@
+.rHead,.rArchivar,#rTabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rHead,.rArchivar{justify-content:space-between}
+.rHead{margin:12px 0 20px}
+.rInicio{margin-top:0;font-size:14px;font-weight:650;color:var(--accent)}
+#rTabs{gap:6px;scroll-margin-top:18px}
+#rTabs button{width:40px;height:38px;justify-content:center;font-weight:650;font-size:14px;border:1px solid var(--line);border-radius:10px;background:white}
+#rTabs button.contestada{background:var(--pale);color:var(--accent)}
+#rTabs button[aria-pressed=true]{background:var(--ink);color:white}
+#rTabs button:hover{border-color:var(--accent)}
+#rActual{margin:0}
+#rActual .tag{line-height:1.6}
+#rActual h3{font-size:clamp(20px,1.9vw,25px);line-height:1.35;letter-spacing:-.02em;margin-top:12px}
+#rActual .choices{gap:10px}
+#rActual .choice{width:100%;padding:13px 16px}
+#rActual .choice[aria-pressed=true] b{background:var(--accent);color:white}
+#feedback:not(:empty){margin-top:15px}
+#rActual #feedback>div{padding:18px 21px}
+#rActual #feedback p{font-size:var(--body);margin:5px 0}
+#retry,#rExport,.rCriterio summary{font-size:15px;font-weight:650;color:var(--accent)}
+#retry,#rExport{margin-top:12px}
+.rFuente{font-size:15px;color:var(--accent);line-height:1.45;gap:10px;align-items:flex-start}
+.rFuente svg{flex-shrink:0;margin-top:2px}
+.rFuente:hover span{text-decoration:underline}
+.rFuente strong{display:inline-block;color:inherit;font-size:14px}
+#rActual .rFuente{margin:20px 0}
+#preguntas.rHead{margin:28px 0 10px;padding-top:26px;border-top:1px solid var(--line);scroll-margin-top:12px}
+.rTip{margin-top:0;font-size:16px}
+.rArchivar{margin-top:14px;justify-content:flex-start}
+.rArchivar small{flex:1;min-width:170px}
+#rLista>details{scroll-margin-top:14px}
+#rLista>details>summary{align-items:baseline;font-size:clamp(17px,1.5vw,20px);line-height:1.42}
+#rLista>details>summary small{display:block;margin-top:5px;letter-spacing:0;font-weight:500}
+#rLista textarea{display:block;margin:16px 0 4px;min-height:165px}
+.rEstado{display:block}
+.rEstado.fallo{font-weight:700;color:#8a310e}
+.rCriterio{border:none;margin-top:8px}
+.rCriterio summary{padding:9px 0}
+.rCriterio p{background:var(--pale);border-radius:12px;padding:16px}
+#rProgreso{width:100%;height:10px;margin-bottom:10px;accent-color:var(--accent)}
+#context .rLocal{margin-top:15px;font-size:14px;color:var(--muted)}
+#rPrevio h4{margin:16px 0 4px}
+#rPrevio p{white-space:pre-wrap;margin-bottom:18px}
+@media(max-width:600px){.rHead{gap:10px}#rTabs button{width:36px;height:36px}#rActual .choice{padding:12px;gap:10px}.rArchivar{align-items:flex-start}#rLista .actions{gap:9px}}

@@ -2,14 +2,14 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
     <title>Simulador de Casos Clínicos | Psicoanálisis</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../style.css?v=16">
     <style>
         body.sim-page {
             background: radial-gradient(circle at top right, #f8fafc 0%, #f1f5f9 100%);
-            min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
         }
@@ -53,7 +53,7 @@
 
         .patient-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
             gap: 1.5rem;
         }
 
@@ -232,7 +232,7 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            height: 600px;
+            height: clamp(18rem, 84dvh, 37.5rem);
         }
 
         .sim-chat-messages {
@@ -284,6 +284,7 @@
         }
 
         .sim-input {
+            min-width: 0;
             flex-grow: 1;
             border: 1px solid #e2e8f0;
             border-radius: 16px;
@@ -293,6 +294,8 @@
             font-family: inherit;
             transition: all 0.2s;
         }
+
+        .sim-container .sim-input { font-size: 1rem; }
 
         .sim-input:focus {
             border-color: var(--accent-color);
@@ -406,6 +409,19 @@
             .evaluation-screen {
                 padding: 1.5rem;
             }
+        }
+        .sim-container {
+            container: simulator / inline-size;
+            overflow-wrap: anywhere;
+            padding-inline: clamp(1rem, 4vw, 1.5rem);
+        }
+        .sim-page :is(button, .back-link) { min-height: 2.75rem; }
+        @container simulator (width < 29rem) {
+            .selector-header h1 { font-size: clamp(1.9rem, 8cqi, 2.35rem); }
+            .sim-input-container, .sim-chat-messages { padding: .8rem; }
+            .sim-input { padding: .75rem; }
+            .sim-input-container button { flex-shrink: 0; }
+            .evaluation-footer { flex-wrap: wrap; }
         }
     </style>
 </head>
