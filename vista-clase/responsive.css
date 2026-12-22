@@ -133,3 +133,20 @@ textarea{scroll-margin-block:1rem;max-height:60dvh}
   #shelf a>div:last-child{min-width:0}
   .heading{gap:.5rem}
 }
+
+/* El marco ocupa la columna de Moodle. Medimos el contenido sin depender del alto del iframe. */
+html.embedded,html.embedded body{--bg:#fff;background:#fff}
+.embedded body{display:flow-root}
+.embedded .wrap{width:min(85rem,100% - clamp(.75rem,2vw,2rem))}
+.embedded #app{min-height:0}
+.embedded #routes,.embedded .lesson #context{max-height:none;overflow:visible}
+.embedded footer.wrap{padding-block:1rem}
+.embedded .lesson .tools,.embedded .lesson.focus .tools{bottom:var(--frame-bottom,0px)}
+.embedded .lesson #notice:not(:empty){bottom:calc(var(--frame-bottom,0px) + var(--dock) + .7rem)}
+.embedded dialog[open]{
+  --visible-height:var(--frame-height,90dvh);
+  --visible-top:var(--frame-top,0px);
+  inset-block:var(--visible-top) var(--frame-bottom,0px);
+  margin-block:auto;
+}
+.embedded dialog#notes[open]{margin-block:auto;inset-block:var(--visible-top) var(--frame-bottom,0px)}
