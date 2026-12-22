@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 import sys
@@ -42,14 +43,22 @@ def build_campus() -> None:
                       lambda m: m[1] + BASE + "/", text)
         text = re.sub(r"""([?>]'|href=')/'\+""", lambda m: m[1] + BASE + "/'+", text)
         text = text.replace(BASE + "/contenido/", BASE + "/units/contenido-")
+        if template.suffix == ".html":
+            # Moodle puede conservar scripts y estilos de la publicación anterior.
+            def version(match: re.Match) -> str:
+                asset = public / match[1]
+                digest = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+                return match[0] + "?v=" + digest
+            text = re.sub(r'/vista-clase/([\w-]+\.(?:css|js))(?=")', version, text)
         target.write_text(text, encoding="utf-8")
 
     for file in source.iterdir():
         if file.suffix in {".css", ".png"}:
             shutil.copy2(file, public / file.name)
-        elif file.suffix == ".js" or file.name == "laboratorio.html":
+        elif file.suffix == ".js":
             render(file, public / file.name)
 
+    render(source / "laboratorio.html", public / "laboratorio.html")
     render(source / "inicio.html", DIST / "index.html")
     units = DIST / "units"
     shutil.copy2(units / "simulador.html", units / "casos.html")
