@@ -1,0 +1,33 @@
+/* Sólo se bloquea el scroll interno cuando Moodle confirma el ajuste. */
+html.fitted{overflow:clip}
+html.fitted body{width:min(100%,var(--frame-width));margin-inline:0;min-height:0}
+.fitted :is(body.sim-page,body.quiz-page,body.exam-page){background:white;min-height:0}
+.fitted body.exam-page{display:flow-root}
+.fitted .sim-chat-card{height:32rem}
+.fitted .lesson .tools,.fitted .lesson.focus .tools{
+  width:min(100%,var(--frame-width));
+  inset-inline:0 auto;
+}
+@media(width < 60em){
+  .fitted .lesson .tools,.fitted .lesson.focus .tools{
+    top:calc(var(--frame-top) + var(--frame-height));bottom:auto;
+    transform:translateY(-100%);
+  }
+}
+.fitted dialog[open]{
+  max-width:calc(var(--frame-width) - 1rem);
+  right:max(0px,100% - var(--frame-width));
+}
+@media(width < 36em){
+  .fitted .wrap{width:calc(100% - .5rem)}
+  .fitted #apertura:not([hidden]){padding-inline:.5rem}
+  .fitted .texto{padding-inline:.25rem}
+  .fitted :is(.box,.eje-ejemplo,.prompt,.success,.again,.is-warning){padding-inline:.75rem}
+  .fitted .lesson .tools{padding-inline:.5rem;gap:.2rem}
+  .fitted .lesson .tools>*{gap:.25rem;font-size:.83rem}
+  .fitted body.quiz-page{padding:.625rem}
+  .fitted .quiz-card{padding:1rem}
+  .fitted .hero{padding-inline:.875rem}
+  .fitted .hero .actions{gap:.65rem;flex-wrap:wrap}
+  .fitted .tabs #sections{gap:0 .25rem;font-size:.875rem}
+}
